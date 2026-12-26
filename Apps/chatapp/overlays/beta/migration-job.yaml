@@ -3,37 +3,42 @@ kind: Job
 metadata:
   name: db-migration
   namespace: beta
+  annotations:
+    argocd.argoproj.io/hook: PostSync
+    argocd.argoproj.io/hook-delete-policy: BeforeHookCreation,HookSucceeded
 spec:
+  backoffLimit: 3
   template:
     spec:
       containers:
         - name: db-migration
           image: kyczak/chatapp:beta
+          imagePullPolicy: Always
           command: ["python", "manage.py", "migrate"]
           env:
-          - name: DB_NAME
-            valueFrom:
-              secretKeyRef:
-                name: beta-pg-cluster-app
-                key: dbname
-          - name: DB_USER
-            valueFrom:
-              secretKeyRef:
-                name: beta-pg-cluster-app
-                key: username
-          - name: DB_PASSWORD
-            valueFrom:
-              secretKeyRef:
-                name: beta-pg-cluster-app
-                key: password
-          - name: DB_HOST
-            valueFrom:
-              secretKeyRef:
-                name: beta-pg-cluster-app
-                key: host
-          - name: DB_PORT
-            valueFrom:
-              secretKeyRef:
-                name: beta-pg-cluster-app
-                key: port
-      restartPolicy: OnFailure
+            - name: DB_NAME
+              valueFrom:
+                secretKeyRef:
+                  name: beta-pg-cluster-app
+                  key: dbname
+            - name: DB_USER
+              valueFrom:
+                secretKeyRef:
+                  name: beta-pg-cluster-app
+                  key: username
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: beta-pg-cluster-app
+                  key: password
+            - name: DB_HOST
+              valueFrom:
+                secretKeyRef:
+                  name: beta-pg-cluster-app
+                  key: host
+            - name: DB_PORT
+              valueFrom:
+                secretKeyRef:
+                  name: beta-pg-cluster-app
+                  key: port
+      restartPolicy: Never
